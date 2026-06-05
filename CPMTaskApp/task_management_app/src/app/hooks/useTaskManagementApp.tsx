@@ -1,4 +1,10 @@
-import React, { useCallback, useEffect, useEffectEvent, useMemo, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useMemo,
+  useState,
+} from 'react';
 import { AppState } from 'react-native';
 import { TaskCard } from '../components';
 import { DashboardNavItem } from '../components/navigation/DashboardNavItem';
@@ -56,12 +62,15 @@ export function useTaskManagementApp() {
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>('1');
   const [tasks, setTasks] = useState<Task[]>(INITIAL_TASKS);
-  const [liveNotifications, setLiveNotifications] = useState<AppNotification[]>([]);
+  const [liveNotifications, setLiveNotifications] = useState<AppNotification[]>(
+    [],
+  );
   const [readNotificationIds, setReadNotificationIds] = useState<string[]>([]);
   const [pushNotificationStatus, setPushNotificationStatus] =
     useState<PushNotificationStatus>('pending');
   const [pushToken, setPushToken] = useState<string | null>(null);
-  const [timers, setTimers] = useState<Record<string, TimerState>>(INITIAL_TIMERS);
+  const [timers, setTimers] =
+    useState<Record<string, TimerState>>(INITIAL_TIMERS);
   const [showRejectModal, setShowRejectModal] = useState(false);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [successMessage, setSuccessMessage] = useState('');
@@ -72,8 +81,10 @@ export function useTaskManagementApp() {
   const [loginPassword, setLoginPassword] = useState('');
   const [forgotPasswordEmail, setForgotPasswordEmail] = useState('');
   const [forgotPasswordOtp, setForgotPasswordOtp] = useState('');
-  const [forgotPasswordNewPassword, setForgotPasswordNewPassword] = useState('');
-  const [forgotPasswordConfirmPassword, setForgotPasswordConfirmPassword] = useState('');
+  const [forgotPasswordNewPassword, setForgotPasswordNewPassword] =
+    useState('');
+  const [forgotPasswordConfirmPassword, setForgotPasswordConfirmPassword] =
+    useState('');
   const [authToken, setAuthToken] = useState<string | null>(null);
   const [loginError, setLoginError] = useState('');
   const [forgotPasswordError, setForgotPasswordError] = useState('');
@@ -81,7 +92,8 @@ export function useTaskManagementApp() {
   const [userActionError, setUserActionError] = useState('');
   const [taskActionError, setTaskActionError] = useState('');
   const [isLoggingIn, setIsLoggingIn] = useState(false);
-  const [isForgotPasswordSubmitting, setIsForgotPasswordSubmitting] = useState(false);
+  const [isForgotPasswordSubmitting, setIsForgotPasswordSubmitting] =
+    useState(false);
   const [isUsersLoading, setIsUsersLoading] = useState(false);
   const [isTasksLoading, setIsTasksLoading] = useState(false);
   const [isSavingUser, setIsSavingUser] = useState(false);
@@ -104,14 +116,17 @@ export function useTaskManagementApp() {
           return;
         }
 
-        nextTimers[task.id] = createTimerState(getTaskDurationMinutes(task) || 60, {
-          isPaused: task.isPaused ?? true,
-          pauseHistory: task.pauseHistory ?? [],
-          totalBreakSeconds: task.totalBreakSeconds ?? 0,
-          pauseStartedAt: task.pauseStartedAt,
-          extensionHistory: task.extensionHistory ?? [],
-          lastResumedAt: task.isPaused ? undefined : getIsoNow(),
-        });
+        nextTimers[task.id] = createTimerState(
+          getTaskDurationMinutes(task) || 60,
+          {
+            isPaused: task.isPaused ?? true,
+            pauseHistory: task.pauseHistory ?? [],
+            totalBreakSeconds: task.totalBreakSeconds ?? 0,
+            pauseStartedAt: task.pauseStartedAt,
+            extensionHistory: task.extensionHistory ?? [],
+            lastResumedAt: task.isPaused ? undefined : getIsoNow(),
+          },
+        );
         didCreateTimer = true;
       });
 
@@ -119,7 +134,10 @@ export function useTaskManagementApp() {
     });
   }, [tasks]);
 
-  const normalizeBackendUser = (backendUser: BackendUser, sourceUsers: User[]) => {
+  const normalizeBackendUser = (
+    backendUser: BackendUser,
+    sourceUsers: User[],
+  ) => {
     const matchedUser = sourceUsers.find(
       user =>
         user.backendId === backendUser._id ||
@@ -136,18 +154,28 @@ export function useTaskManagementApp() {
     };
   };
 
-  const mergeUsersWithBackend = (sourceUsers: User[], backendUsers: BackendUser[]) => {
-    const normalizedUsers = backendUsers.reduce<User[]>((collection, backendUser) => {
-      const normalizedUser = normalizeBackendUser(backendUser, sourceUsers);
-      const identityKey = getUserIdentityKey(normalizedUser);
+  const mergeUsersWithBackend = (
+    sourceUsers: User[],
+    backendUsers: BackendUser[],
+  ) => {
+    const normalizedUsers = backendUsers.reduce<User[]>(
+      (collection, backendUser) => {
+        const normalizedUser = normalizeBackendUser(backendUser, sourceUsers);
+        const identityKey = getUserIdentityKey(normalizedUser);
 
-      if (!collection.some(user => getUserIdentityKey(user) === identityKey)) {
-        collection.push(normalizedUser);
-      }
+        if (
+          !collection.some(user => getUserIdentityKey(user) === identityKey)
+        ) {
+          collection.push(normalizedUser);
+        }
 
-      return collection;
-    }, []);
-    const syncedEmails = new Set(normalizedUsers.map(user => user.email.toLowerCase()));
+        return collection;
+      },
+      [],
+    );
+    const syncedEmails = new Set(
+      normalizedUsers.map(user => user.email.toLowerCase()),
+    );
     const syncedBackendIds = new Set(
       normalizedUsers
         .map(user => user.backendId)
@@ -199,7 +227,8 @@ export function useTaskManagementApp() {
   };
 
   const getBackendUserId = useCallback(
-    (userId: string) => users.find(user => user.id === userId)?.backendId ?? userId,
+    (userId: string) =>
+      users.find(user => user.id === userId)?.backendId ?? userId,
     [users],
   );
 
@@ -244,9 +273,12 @@ export function useTaskManagementApp() {
       completedAt: backendTask.completedAt ?? undefined,
       isPaused: backendTask.isPaused ?? false,
       pauseHistory: backendTask.pauseHistory ?? [],
-      totalBreakSeconds: backendTask.totalBreakSeconds ?? existingTask?.totalBreakSeconds ?? 0,
-      pauseStartedAt: backendTask.pauseStartedAt || existingTask?.pauseStartedAt,
-      extensionHistory: backendTask.extensionHistory ?? existingTask?.extensionHistory ?? [],
+      totalBreakSeconds:
+        backendTask.totalBreakSeconds ?? existingTask?.totalBreakSeconds ?? 0,
+      pauseStartedAt:
+        backendTask.pauseStartedAt || existingTask?.pauseStartedAt,
+      extensionHistory:
+        backendTask.extensionHistory ?? existingTask?.extensionHistory ?? [],
       completionStatusNote:
         backendTask.completionStatusNote ?? existingTask?.completionStatusNote,
     };
@@ -254,7 +286,11 @@ export function useTaskManagementApp() {
 
   const fetchAllUsers = async (
     token: string,
-    options?: { silent?: boolean; focusUser?: BackendUser | null; replace?: boolean },
+    options?: {
+      silent?: boolean;
+      focusUser?: BackendUser | null;
+      replace?: boolean;
+    },
   ) => {
     if (!options?.silent) {
       setIsUsersLoading(true);
@@ -267,12 +303,15 @@ export function useTaskManagementApp() {
       const backendUsers: BackendUser[] = [];
 
       do {
-        const response = await apiRequest(`/auth/get_all_users?limit=${limit}&page=${page}`, {
-          method: 'GET',
-          headers: {
-            Authorization: `Bearer ${token}`,
+        const response = await apiRequest(
+          `/auth/get_all_users?limit=${limit}&page=${page}`,
+          {
+            method: 'GET',
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
           },
-        });
+        );
 
         if (Array.isArray(response?.results)) {
           backendUsers.push(...(response.results as BackendUser[]));
@@ -396,7 +435,9 @@ export function useTaskManagementApp() {
       case 'done':
         return assignedByMe.filter(task => task.status === 'completed');
       case 'review':
-        return assignedByMe.filter(task => task.status === 'under_review' || task.status === 'rejected');
+        return assignedByMe.filter(
+          task => task.status === 'under_review' || task.status === 'rejected',
+        );
       default:
         return [];
     }
@@ -529,7 +570,8 @@ export function useTaskManagementApp() {
 
   const getUserName = useCallback(
     (userId: string) =>
-      users.find(user => user.id === userId || user.backendId === userId)?.name ?? userId,
+      users.find(user => user.id === userId || user.backendId === userId)
+        ?.name ?? userId,
     [users],
   );
 
@@ -575,7 +617,9 @@ export function useTaskManagementApp() {
         return isAssignee;
       }
 
-      return recipientKeys.some(recipientKey => currentUserKeys.includes(recipientKey));
+      return recipientKeys.some(recipientKey =>
+        currentUserKeys.includes(recipientKey),
+      );
     },
     [currentUser, tasks],
   );
@@ -599,7 +643,13 @@ export function useTaskManagementApp() {
       targetScreen?: Screen;
     },
   ) => {
-    const nextNotification = createInAppNotification(type, title, message, taskId, options);
+    const nextNotification = createInAppNotification(
+      type,
+      title,
+      message,
+      taskId,
+      options,
+    );
 
     setLiveNotifications(prev => upsertNotification(prev, nextNotification));
   };
@@ -610,8 +660,8 @@ export function useTaskManagementApp() {
     }
 
     const currentUserKeys = new Set(
-      [currentUser.id, currentUser.backendId].filter(
-        (value): value is string => Boolean(value?.trim()),
+      [currentUser.id, currentUser.backendId].filter((value): value is string =>
+        Boolean(value?.trim()),
       ),
     );
     const readIdSet = new Set(readNotificationIds);
@@ -630,7 +680,9 @@ export function useTaskManagementApp() {
           id: `task-assigned-${task.id}`,
           type: 'task_assigned',
           title: 'New Task Assigned',
-          message: `${getUserName(task.assignedBy)} assigned '${task.title}' to you.`,
+          message: `${getUserName(task.assignedBy)} assigned '${
+            task.title
+          }' to you.`,
           taskId: task.id,
           timestamp: formatNotificationTimestamp(task.createdAt),
           read: readIdSet.has(`task-assigned-${task.id}`),
@@ -641,11 +693,15 @@ export function useTaskManagementApp() {
             id: `task-returned-${task.id}-${task.feedback.trim()}`,
             type: 'task_returned',
             title: 'Task Returned',
-            message: `${getUserName(task.assignedBy)} returned '${task.title}' for changes.`,
+            message: `${getUserName(task.assignedBy)} returned '${
+              task.title
+            }' for changes.`,
             taskId: task.id,
             targetScreen: 'activeTask',
             timestamp: formatNotificationTimestamp(task.createdAt),
-            read: readIdSet.has(`task-returned-${task.id}-${task.feedback.trim()}`),
+            read: readIdSet.has(
+              `task-returned-${task.id}-${task.feedback.trim()}`,
+            ),
           });
         }
       }
@@ -655,11 +711,15 @@ export function useTaskManagementApp() {
           id: `task-review-${task.id}-${task.reviewComment ?? ''}`,
           type: 'task_returned',
           title: 'Task Sent For Review',
-          message: `${getUserName(task.assignedTo)} sent '${task.title}' for your review.`,
+          message: `${getUserName(task.assignedTo)} sent '${
+            task.title
+          }' for your review.`,
           taskId: task.id,
           targetScreen: 'reviewTask',
           timestamp: formatNotificationTimestamp(task.createdAt),
-          read: readIdSet.has(`task-review-${task.id}-${task.reviewComment ?? ''}`),
+          read: readIdSet.has(
+            `task-review-${task.id}-${task.reviewComment ?? ''}`,
+          ),
         });
       }
 
@@ -672,7 +732,9 @@ export function useTaskManagementApp() {
           taskId: task.id,
           targetScreen: 'reviewTask',
           timestamp: formatNotificationTimestamp(task.createdAt),
-          read: readIdSet.has(`task-rejected-${task.id}-${task.reviewComment ?? ''}`),
+          read: readIdSet.has(
+            `task-rejected-${task.id}-${task.reviewComment ?? ''}`,
+          ),
         });
       }
 
@@ -684,8 +746,12 @@ export function useTaskManagementApp() {
           message: `${getUserName(task.assignedTo)} completed '${task.title}'.`,
           taskId: task.id,
           targetScreen: 'taskDetails',
-          timestamp: formatNotificationTimestamp(task.completedAt ?? task.createdAt),
-          read: readIdSet.has(`task-completed-${task.id}-${task.completedAt ?? ''}`),
+          timestamp: formatNotificationTimestamp(
+            task.completedAt ?? task.createdAt,
+          ),
+          read: readIdSet.has(
+            `task-completed-${task.id}-${task.completedAt ?? ''}`,
+          ),
         });
       }
     });
@@ -789,15 +855,18 @@ export function useTaskManagementApp() {
       try {
         syncedUsers =
           (await fetchAllUsers(token, {
-          silent: true,
-          focusUser: backendUser,
-        })) ?? nextUsers;
+            silent: true,
+            focusUser: backendUser,
+          })) ?? nextUsers;
       } catch (error) {
         setUserActionError(getErrorMessage(error));
       }
 
       try {
-        await fetchRelatedTasks(token, { silent: true, sourceUsers: syncedUsers });
+        await fetchRelatedTasks(token, {
+          silent: true,
+          sourceUsers: syncedUsers,
+        });
       } catch (error) {
         setTaskActionError(getErrorMessage(error));
       }
@@ -864,7 +933,9 @@ export function useTaskManagementApp() {
         }),
       });
 
-      setForgotPasswordMessage(response?.message ?? 'OTP verified successfully.');
+      setForgotPasswordMessage(
+        response?.message ?? 'OTP verified successfully.',
+      );
       changeScreen('resetPassword');
     } catch (error) {
       setForgotPasswordError(getErrorMessage(error));
@@ -932,21 +1003,18 @@ export function useTaskManagementApp() {
     setScreen('login');
   };
 
-const showTimedSuccess = (
-  message: string,
-  nextScreen?: Screen,
-) => {
-  setSuccessMessage(message);
-  setShowSuccessModal(true);
+  const showTimedSuccess = (message: string, nextScreen?: Screen) => {
+    setSuccessMessage(message);
+    setShowSuccessModal(true);
 
-  setTimeout(() => {
-    setShowSuccessModal(false);
+    setTimeout(() => {
+      setShowSuccessModal(false);
 
-    if (nextScreen) {
-      changeScreen(nextScreen);
-    }
-  }, 1600);
-};
+      if (nextScreen) {
+        changeScreen(nextScreen);
+      }
+    }, 1600);
+  };
 
   const handleCreateUser = async (user: CreateUserInput) => {
     if (!authToken) {
@@ -1048,7 +1116,10 @@ const showTimedSuccess = (
         setUsers(prev => prev.filter(user => user.id !== userId));
       }
 
-      if (selectedUserId === userId || userToDelete?.backendId === selectedUserId) {
+      if (
+        selectedUserId === userId ||
+        userToDelete?.backendId === selectedUserId
+      ) {
         setSelectedUserId(null);
       }
 
@@ -1061,8 +1132,10 @@ const showTimedSuccess = (
       setTasks(prev =>
         prev.map(task => ({
           ...task,
-          assignedTo: task.assignedTo === userId ? replacementUserId : task.assignedTo,
-          assignedBy: task.assignedBy === userId ? replacementUserId : task.assignedBy,
+          assignedTo:
+            task.assignedTo === userId ? replacementUserId : task.assignedTo,
+          assignedBy:
+            task.assignedBy === userId ? replacementUserId : task.assignedBy,
         })),
       );
 
@@ -1101,7 +1174,9 @@ const showTimedSuccess = (
       !taskForm.dueTime.trim() ||
       !taskForm.assignedTo.trim()
     ) {
-      setTaskActionError('Fill in the task title, due date, task time, and assignee.');
+      setTaskActionError(
+        'Fill in the task title, due date, task time, and assignee.',
+      );
       return;
     }
 
@@ -1149,7 +1224,10 @@ const showTimedSuccess = (
           body: JSON.stringify(payload),
         });
         createdTaskId =
-          response?.data?._id ?? response?.result?._id ?? response?.results?._id ?? '';
+          response?.data?._id ??
+          response?.result?._id ??
+          response?.results?._id ??
+          '';
       } else {
         await apiRequest(`/tasks/${selectedTask?.id}`, {
           method: 'PUT',
@@ -1165,7 +1243,9 @@ const showTimedSuccess = (
       if (mode === 'edit' && selectedTask) {
         setTimers(prev => ({
           ...prev,
-          [selectedTask.id]: createTimerState(getTaskDurationMinutes(payload) || 60),
+          [selectedTask.id]: createTimerState(
+            getTaskDurationMinutes(payload) || 60,
+          ),
         }));
       }
 
@@ -1173,7 +1253,9 @@ const showTimedSuccess = (
         addTaskNotification(
           'task_assigned',
           'New Task Assigned',
-          `${currentUser?.name ?? 'Someone'} assigned '${payload.title}' to you.`,
+          `${currentUser?.name ?? 'Someone'} assigned '${
+            payload.title
+          }' to you.`,
           createdTaskId || 'unknown-task',
           {
             recipientUserId: taskForm.assignedTo,
@@ -1255,7 +1337,11 @@ const showTimedSuccess = (
   const persistTaskMutation = async (
     taskId: string,
     changes: Partial<Task>,
-    options?: { successMessage?: string; nextScreen?: Screen; refreshTasks?: boolean },
+    options?: {
+      successMessage?: string;
+      nextScreen?: Screen;
+      refreshTasks?: boolean;
+    },
   ) => {
     if (!authToken) {
       setTaskActionError('Sign in again before updating tasks.');
@@ -1283,27 +1369,37 @@ const showTimedSuccess = (
           description: changes.description ?? existingTask.description,
           dueDate: changes.dueDate ?? existingTask.dueDate,
           dueTime: changes.dueTime ?? existingTask.dueTime ?? '',
-          assignedTo: getBackendUserId(changes.assignedTo ?? existingTask.assignedTo),
+          assignedTo: getBackendUserId(
+            changes.assignedTo ?? existingTask.assignedTo,
+          ),
           status: changes.status ?? existingTask.status,
           accepted: changes.accepted ?? existingTask.accepted ?? false,
-          reviewComment: changes.reviewComment ?? existingTask.reviewComment ?? '',
+          reviewComment:
+            changes.reviewComment ?? existingTask.reviewComment ?? '',
           feedback: changes.feedback ?? existingTask.feedback ?? '',
           completedAt: changes.completedAt ?? existingTask.completedAt ?? '',
           isPaused: changes.isPaused ?? existingTask.isPaused ?? false,
           pauseHistory: changes.pauseHistory ?? existingTask.pauseHistory ?? [],
           totalBreakSeconds:
             changes.totalBreakSeconds ?? existingTask.totalBreakSeconds ?? 0,
-          pauseStartedAt: changes.pauseStartedAt ?? existingTask.pauseStartedAt ?? '',
-          extensionHistory: changes.extensionHistory ?? existingTask.extensionHistory ?? [],
+          pauseStartedAt:
+            changes.pauseStartedAt ?? existingTask.pauseStartedAt ?? '',
+          extensionHistory:
+            changes.extensionHistory ?? existingTask.extensionHistory ?? [],
           completionStatusNote:
-            changes.completionStatusNote ?? existingTask.completionStatusNote ?? '',
+            changes.completionStatusNote ??
+            existingTask.completionStatusNote ??
+            '',
         }),
       });
 
       await fetchRelatedTasks(authToken, { silent: !options?.refreshTasks });
 
       if (options?.successMessage) {
-        showTimedSuccess(options.successMessage, options.nextScreen ?? 'dashboard');
+        showTimedSuccess(
+          options.successMessage,
+          options.nextScreen ?? 'dashboard',
+        );
       }
 
       return true;
@@ -1343,7 +1439,10 @@ const showTimedSuccess = (
             });
           const remaining = getTimerRemainingSeconds(timer);
           const pausedAt = getIsoNow();
-          const nextPauseHistory = [...timer.pauseHistory, getTimestampLabel(new Date(pausedAt))];
+          const nextPauseHistory = [
+            ...timer.pauseHistory,
+            getTimestampLabel(new Date(pausedAt)),
+          ];
 
           return [
             id,
@@ -1413,7 +1512,10 @@ const showTimedSuccess = (
           status: 'in_progress',
           accepted: true,
           isPaused: true,
-          pauseHistory: [...(timers[id]?.pauseHistory ?? []), getTimestampLabel()],
+          pauseHistory: [
+            ...(timers[id]?.pauseHistory ?? []),
+            getTimestampLabel(),
+          ],
           pauseStartedAt: getIsoNow(),
         }),
       ),
@@ -1465,11 +1567,14 @@ const showTimedSuccess = (
               accepted: true,
               completedAt: completionIso,
               isPaused: true,
-              pauseHistory: currentTimer.pauseHistory ?? existingTask.pauseHistory ?? [],
+              pauseHistory:
+                currentTimer.pauseHistory ?? existingTask.pauseHistory ?? [],
               totalBreakSeconds,
               pauseStartedAt: undefined,
               extensionHistory:
-                currentTimer.extensionHistory ?? existingTask.extensionHistory ?? [],
+                currentTimer.extensionHistory ??
+                existingTask.extensionHistory ??
+                [],
               completionStatusNote,
             }
           : existingTask,
@@ -1502,7 +1607,10 @@ const showTimedSuccess = (
     }
   };
 
-  const handleRejectTask = async (taskId = selectedTaskId ?? '', reason = '') => {
+  const handleRejectTask = async (
+    taskId = selectedTaskId ?? '',
+    reason = '',
+  ) => {
     if (!taskId) {
       return;
     }
@@ -1661,7 +1769,9 @@ const showTimedSuccess = (
       addTaskNotification(
         'task_returned',
         'Task Returned',
-        `${currentUser?.name ?? 'Someone'} returned '${task.title}' for changes.`,
+        `${currentUser?.name ?? 'Someone'} returned '${
+          task.title
+        }' for changes.`,
         taskId,
         {
           recipientUserId: task.assignedTo,
@@ -1674,6 +1784,7 @@ const showTimedSuccess = (
 
   const handleTogglePause = async (taskId: string) => {
     const currentTask = tasks.find(task => task.id === taskId);
+
     const currentTimer =
       timers[taskId] ??
       createTimerState(getTaskDurationMinutes(currentTask ?? {}) || 60, {
@@ -1683,18 +1794,129 @@ const showTimedSuccess = (
         pauseStartedAt: currentTask?.pauseStartedAt,
         extensionHistory: currentTask?.extensionHistory ?? [],
       });
+
     const toggledAt = new Date();
     const toggledAtIso = toggledAt.toISOString();
+
     const nextPausedState = !currentTimer.isPaused;
-    const currentRemainingSeconds = getTimerRemainingSeconds(currentTimer, toggledAt.getTime());
+
+    const currentRemainingSeconds = getTimerRemainingSeconds(
+      currentTimer,
+      toggledAt.getTime(),
+    );
+
     const nextBreakSeconds = nextPausedState
       ? currentTimer.totalBreakSeconds ?? 0
       : getBreakSeconds(currentTimer, toggledAt.getTime());
+
     const taskPauseHistory = nextPausedState
       ? [...currentTimer.pauseHistory, getTimestampLabel(toggledAt)]
       : [...currentTimer.pauseHistory, getResumeTimestampLabel(toggledAt)];
+
     const nextPauseStartedAt = nextPausedState ? toggledAtIso : undefined;
 
+    if (!nextPausedState) {
+      const runningTasks = tasks.filter(
+        task =>
+          task.id !== taskId && task.status === 'in_progress' && !task.isPaused,
+      );
+
+      setTimers(prev => {
+        const updated = { ...prev };
+
+        runningTasks.forEach(task => {
+          const timer =
+            prev[task.id] ??
+            createTimerState(getTaskDurationMinutes(task) || 60, {
+              isPaused: task.isPaused ?? false,
+              pauseHistory: task.pauseHistory ?? [],
+              totalBreakSeconds: task.totalBreakSeconds ?? 0,
+              pauseStartedAt: task.pauseStartedAt,
+              extensionHistory: task.extensionHistory ?? [],
+            });
+
+          updated[task.id] = {
+            ...timer,
+            remaining: getTimerRemainingSeconds(timer, toggledAt.getTime()),
+            isPaused: true,
+            pauseStartedAt: toggledAtIso,
+            totalBreakSeconds: getBreakSeconds(timer, toggledAt.getTime()),
+            pauseHistory: [
+              ...(timer.pauseHistory ?? []),
+              getTimestampLabel(toggledAt),
+            ],
+          };
+        });
+
+        updated[taskId] = {
+          ...currentTimer,
+          remaining: currentRemainingSeconds,
+          isPaused: nextPausedState,
+          lastResumedAt: nextPausedState ? undefined : toggledAtIso,
+          pauseHistory: taskPauseHistory,
+          totalBreakSeconds: nextBreakSeconds,
+          pauseStartedAt: nextPauseStartedAt,
+        };
+
+        return updated;
+      });
+
+      setTasks(existing =>
+        existing.map(task => {
+          if (
+            task.id !== taskId &&
+            task.status === 'in_progress' &&
+            !task.isPaused
+          ) {
+            return {
+              ...task,
+              isPaused: true,
+              pauseStartedAt: toggledAtIso,
+              pauseHistory: [
+                ...(task.pauseHistory ?? []),
+                getTimestampLabel(toggledAt),
+              ],
+            };
+          }
+
+          if (task.id === taskId) {
+            return {
+              ...task,
+              isPaused: nextPausedState,
+              pauseHistory: taskPauseHistory,
+              totalBreakSeconds: nextBreakSeconds,
+              pauseStartedAt: nextPauseStartedAt,
+            };
+          }
+
+          return task;
+        }),
+      );
+
+      await Promise.all([
+        persistTaskMutation(taskId, {
+          isPaused: nextPausedState,
+          pauseHistory: taskPauseHistory,
+          totalBreakSeconds: nextBreakSeconds,
+          pauseStartedAt: nextPauseStartedAt ?? '',
+        }),
+        ...runningTasks.map(task =>
+          persistTaskMutation(task.id, {
+            isPaused: true,
+            pauseHistory: [
+              ...(task.pauseHistory ?? []),
+              getTimestampLabel(toggledAt),
+            ],
+            totalBreakSeconds: task.totalBreakSeconds ?? 0,
+            pauseStartedAt: toggledAtIso,
+          }),
+        ),
+      ]);
+
+      return;
+    }
+
+    // Normal pause flow
     setTimers(prev => ({
       ...prev,
       [taskId]: {
@@ -1707,6 +1929,7 @@ const showTimedSuccess = (
         pauseStartedAt: nextPauseStartedAt,
       },
     }));
+
     setTasks(existing =>
       existing.map(task =>
         task.id === taskId
@@ -1720,6 +1943,7 @@ const showTimedSuccess = (
           : task,
       ),
     );
+
     await persistTaskMutation(taskId, {
       isPaused: nextPausedState,
       pauseHistory: taskPauseHistory,
@@ -1727,8 +1951,67 @@ const showTimedSuccess = (
       pauseStartedAt: nextPauseStartedAt ?? '',
     });
   };
+  // const handleTogglePause = async (taskId: string) => {
+  //   const currentTask = tasks.find(task => task.id === taskId);
+  //   const currentTimer =
+  //     timers[taskId] ??
+  //     createTimerState(getTaskDurationMinutes(currentTask ?? {}) || 60, {
+  //       isPaused: currentTask?.isPaused ?? false,
+  //       pauseHistory: currentTask?.pauseHistory ?? [],
+  //       totalBreakSeconds: currentTask?.totalBreakSeconds ?? 0,
+  //       pauseStartedAt: currentTask?.pauseStartedAt,
+  //       extensionHistory: currentTask?.extensionHistory ?? [],
+  //     });
+  //   const toggledAt = new Date();
+  //   const toggledAtIso = toggledAt.toISOString();
+  //   const nextPausedState = !currentTimer.isPaused;
+  //   const currentRemainingSeconds = getTimerRemainingSeconds(currentTimer, toggledAt.getTime());
+  //   const nextBreakSeconds = nextPausedState
+  //     ? currentTimer.totalBreakSeconds ?? 0
+  //     : getBreakSeconds(currentTimer, toggledAt.getTime());
+  //   const taskPauseHistory = nextPausedState
+  //     ? [...currentTimer.pauseHistory, getTimestampLabel(toggledAt)]
+  //     : [...currentTimer.pauseHistory, getResumeTimestampLabel(toggledAt)];
+  //   const nextPauseStartedAt = nextPausedState ? toggledAtIso : undefined;
 
-  const handleAddMoreTime = async (taskId: string, minutes: number, reason = '') => {
+  //   setTimers(prev => ({
+  //     ...prev,
+  //     [taskId]: {
+  //       ...currentTimer,
+  //       remaining: currentRemainingSeconds,
+  //       isPaused: nextPausedState,
+  //       lastResumedAt: nextPausedState ? undefined : toggledAtIso,
+  //       pauseHistory: taskPauseHistory,
+  //       totalBreakSeconds: nextBreakSeconds,
+  //       pauseStartedAt: nextPauseStartedAt,
+  //     },
+  //   }));
+  //   setTasks(existing =>
+  //     existing.map(task =>
+  //       task.id === taskId
+  //         ? {
+  //             ...task,
+  //             isPaused: nextPausedState,
+  //             pauseHistory: taskPauseHistory,
+  //             totalBreakSeconds: nextBreakSeconds,
+  //             pauseStartedAt: nextPauseStartedAt,
+  //           }
+  //         : task,
+  //     ),
+  //   );
+  //   await persistTaskMutation(taskId, {
+  //     isPaused: nextPausedState,
+  //     pauseHistory: taskPauseHistory,
+  //     totalBreakSeconds: nextBreakSeconds,
+  //     pauseStartedAt: nextPauseStartedAt ?? '',
+  //   });
+  // };
+
+  const handleAddMoreTime = async (
+    taskId: string,
+    minutes: number,
+    reason = '',
+  ) => {
     if (!Number.isFinite(minutes) || minutes <= 0) {
       return;
     }
@@ -1736,7 +2019,9 @@ const showTimedSuccess = (
     const extraSeconds = minutes * 60;
     const trimmedReason = reason.trim();
     const extensionLabel = trimmedReason
-      ? `Extra time taken: ${formatDurationLabel(minutes)} • Reason: ${trimmedReason}`
+      ? `Extra time taken: ${formatDurationLabel(
+          minutes,
+        )} • Reason: ${trimmedReason}`
       : `Extra time taken: ${formatDurationLabel(minutes)}`;
     const currentTask = tasks.find(task => task.id === taskId);
     const currentTimer =
@@ -1757,7 +2042,10 @@ const showTimedSuccess = (
     const nextPauseHistory = currentTimer.isPaused
       ? [...currentTimer.pauseHistory, getResumeTimestampLabel(resumedAt)]
       : currentTimer.pauseHistory;
-    const nextExtensionHistory = [...currentTimer.extensionHistory, extensionLabel];
+    const nextExtensionHistory = [
+      ...currentTimer.extensionHistory,
+      extensionLabel,
+    ];
 
     setTimers(prev => ({
       ...prev,
@@ -1930,30 +2218,34 @@ const showTimedSuccess = (
     }
   };
 
-  const handleForegroundPushMessage = useEffectEvent((notification: AppNotification) => {
-    if (!isNotificationForCurrentUser(notification)) {
-      return;
-    }
+  const handleForegroundPushMessage = useEffectEvent(
+    (notification: AppNotification) => {
+      if (!isNotificationForCurrentUser(notification)) {
+        return;
+      }
 
-    setLiveNotifications(prev => upsertNotification(prev, notification));
-  });
+      setLiveNotifications(prev => upsertNotification(prev, notification));
+    },
+  );
 
-  const handleOpenedPushMessage = useEffectEvent((notification: AppNotification) => {
-    if (!isNotificationForCurrentUser(notification)) {
-      return;
-    }
+  const handleOpenedPushMessage = useEffectEvent(
+    (notification: AppNotification) => {
+      if (!isNotificationForCurrentUser(notification)) {
+        return;
+      }
 
-    setLiveNotifications(prev =>
-      upsertNotification(prev, {
-        ...notification,
-        read: true,
-      }),
-    );
-    setReadNotificationIds(prev =>
-      prev.includes(notification.id) ? prev : [...prev, notification.id],
-    );
-    navigateFromNotification(notification);
-  });
+      setLiveNotifications(prev =>
+        upsertNotification(prev, {
+          ...notification,
+          read: true,
+        }),
+      );
+      setReadNotificationIds(prev =>
+        prev.includes(notification.id) ? prev : [...prev, notification.id],
+      );
+      navigateFromNotification(notification);
+    },
+  );
 
   const handlePushTokenRefresh = useEffectEvent((token: string) => {
     setPushToken(token);
@@ -2001,7 +2293,9 @@ const showTimedSuccess = (
       case 'incoming':
         return myTasks.filter(task => task.status === 'pending');
       case 'review':
-        return myTasks.filter(task => task.status === 'under_review' || task.status === 'rejected');
+        return myTasks.filter(
+          task => task.status === 'under_review' || task.status === 'rejected',
+        );
       case 'complete':
         return myTasks.filter(task => task.status === 'completed');
       default:
@@ -2010,18 +2304,26 @@ const showTimedSuccess = (
   };
 
   const homeStats = [
-    { label: 'Pending', value: myTasks.filter(task => task.status === 'pending').length },
+    {
+      label: 'Pending',
+      value: myTasks.filter(task => task.status === 'pending').length,
+    },
     {
       label: 'Review',
       value: assignedByMe.filter(
         task => task.status === 'under_review' || task.status === 'rejected',
       ).length,
     },
-    { label: 'Done', value: myTasks.filter(task => task.status === 'completed').length },
+    {
+      label: 'Done',
+      value: myTasks.filter(task => task.status === 'completed').length,
+    },
     { label: 'Total', value: myTasks.length + assignedByMe.length },
   ];
 
-  const unreadNotifications = visibleNotifications.filter(item => !item.read).length;
+  const unreadNotifications = visibleNotifications.filter(
+    item => !item.read,
+  ).length;
   const profileStats = {
     total: myTasks.length,
     completed: myTasks.filter(task => task.status === 'completed').length,
@@ -2102,7 +2404,11 @@ const showTimedSuccess = (
     />
   );
 
-  const renderDashboardNavItem = (label: string, tab: DashboardTab, icon: string) => (
+  const renderDashboardNavItem = (
+    label: string,
+    tab: DashboardTab,
+    icon: string,
+  ) => (
     <DashboardNavItem
       key={tab}
       label={label}

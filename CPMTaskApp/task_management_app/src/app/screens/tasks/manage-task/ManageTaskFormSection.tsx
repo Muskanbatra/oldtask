@@ -65,7 +65,6 @@ export function ManageTaskFormSection({
         />
       </FormCard>
 
-      <View style={styles.rowGap}>
         <FormCard half>
           <FieldLabel label="Due Date" />
           <Pressable onPress={onOpenDatePicker} style={styles.pickerField}>
@@ -96,7 +95,7 @@ export function ManageTaskFormSection({
             <Text style={styles.inlineFieldError}>{taskFormErrors.dueTime}</Text>
           ) : null}
         </FormCard>
-      </View>
+     
 
       <FormCard>
         <FieldLabel label="Assign To" />
