@@ -71,3 +71,25 @@ coverage/
 
 .env
 .env.*
+
+# Android Native Build Artifacts
+CPMTaskApp/task_management_app/android/app/.cxx/
+CPMTaskApp/task_management_app/android/app/build/
+CPMTaskApp/task_management_app/android/build/
+
+# CMake / NDK
+**/.cxx/
+**/CMakeCache.txt
+**/build.ninja
+**/compile_commands.json
+**/cmake_install.cmake
+**/CMakeFiles/
+
+# Android generated files
+**/*.bin
+**/prefab_config.json
+**/configure_fingerprint.bin
+**/metadata_generation_command.txt
+
+# Kotlin compiler temp files
+**/kotlin-compiler-*.salive
