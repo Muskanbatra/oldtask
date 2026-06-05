@@ -279,6 +279,10 @@ export function useTaskManagementApp() {
         backendTask.pauseStartedAt || existingTask?.pauseStartedAt,
       extensionHistory:
         backendTask.extensionHistory ?? existingTask?.extensionHistory ?? [],
+      actualTimeSpentSeconds:
+        backendTask.actualTimeSpentSeconds ??
+        existingTask?.actualTimeSpentSeconds ??
+        0,
       completionStatusNote:
         backendTask.completionStatusNote ?? existingTask?.completionStatusNote,
     };
@@ -1369,6 +1373,11 @@ export function useTaskManagementApp() {
           description: changes.description ?? existingTask.description,
           dueDate: changes.dueDate ?? existingTask.dueDate,
           dueTime: changes.dueTime ?? existingTask.dueTime ?? '',
+          actualTimeSpentSeconds:
+            changes.actualTimeSpentSeconds ??
+            existingTask.actualTimeSpentSeconds ??
+            0,
+
           assignedTo: getBackendUserId(
             changes.assignedTo ?? existingTask.assignedTo,
           ),
@@ -1537,7 +1546,20 @@ export function useTaskManagementApp() {
       });
     const completionStatusNote = getCompletionStatusFromTimer(currentTimer);
     const totalBreakSeconds = getBreakSeconds(currentTimer, completionTime);
+    const dueSeconds = currentTimer.total;
+    const remainingSeconds = getTimerRemainingSeconds(currentTimer);
 
+    let actualTimeSpentSeconds = 0;
+
+    if (dueSeconds > remainingSeconds) {
+      actualTimeSpentSeconds = dueSeconds - remainingSeconds;
+    } else {
+      actualTimeSpentSeconds = dueSeconds;
+    }
+
+    console.log('Due:', dueSeconds);
+    console.log('Remaining:', remainingSeconds);
+    console.log('Spent:', actualTimeSpentSeconds);
     setTimers(prev => {
       const activeTimer =
         prev[taskId] ??
@@ -1566,6 +1588,7 @@ export function useTaskManagementApp() {
               status: 'completed',
               accepted: true,
               completedAt: completionIso,
+              actualTimeSpentSeconds,
               isPaused: true,
               pauseHistory:
                 currentTimer.pauseHistory ?? existingTask.pauseHistory ?? [],
@@ -1584,6 +1607,7 @@ export function useTaskManagementApp() {
       status: 'completed',
       accepted: true,
       completedAt: completionIso,
+      actualTimeSpentSeconds,
       isPaused: true,
       pauseHistory: currentTimer.pauseHistory ?? [],
       totalBreakSeconds,

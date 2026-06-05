@@ -31,4 +31,5 @@ export type BackendTask = {
   pauseStartedAt?: string;
   extensionHistory?: string[];
   completionStatusNote?: string;
+  actualTimeSpentSeconds?: number;
 };

@@ -94,6 +94,26 @@ export function getCompletionStatusFromTimer(timer?: TimerState) {
   return timer.extensionHistory.length ? 'Delay' : 'Done';
 }
 
+export function getActualTimeSpentSeconds(
+  task: Partial<Task>,
+  timer?: TimerState,
+) {
+  if (!timer) {
+    return 0;
+  }
+
+  const totalAssignedSeconds =
+    getTaskDurationOrDefault(task) * 60;
+
+  const remainingSeconds =
+    getTimerRemainingSeconds(timer);
+
+  return Math.max(
+    0,
+    totalAssignedSeconds - remainingSeconds,
+  );
+}
+
 export function getTaskDurationOrDefault(task: Partial<Task>, fallbackMinutes = 60) {
   return getTaskDurationMinutes(task) || fallbackMinutes;
 }

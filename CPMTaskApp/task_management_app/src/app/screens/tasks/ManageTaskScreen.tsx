@@ -15,7 +15,12 @@ import {
   MetaPill,
   ScreenHeader,
 } from '../../components';
-import { ManageTab, parseDurationMinutes, Task } from '../../domain/model';
+import {
+  formatTime,
+  ManageTab,
+  parseDurationMinutes,
+  Task,
+} from '../../domain/model';
 import { styles } from '../../theme/styles';
 import { formatBreakDuration, getBreakSeconds } from '../../utils/timers';
 import type { ScreenRendererProps } from '../types';
@@ -439,12 +444,12 @@ export function ManageTaskScreen(props: ManageTaskScreenProps) {
                 <Text
                   style={[
                     styles.manageSummaryTitle,
-                    completionStatus === 'ON TIME'
-                      ? styles.statusOnTimeBorder
-                      : styles.statusDelayedBorder,
+                    task.completionStatusNote === 'Delay'
+                      ? styles.statusDelayedBorder
+                      : styles.statusOnTimeBorder,
                   ]}
                 >
-                  {completionStatus}
+                  {task.completionStatusNote || 'Done'}
                 </Text>
               </View>
             </View>
@@ -469,15 +474,24 @@ export function ManageTaskScreen(props: ManageTaskScreenProps) {
                 setShowPauseHistory(true);
               }}
             >
-              <MetaPill
-                icon="◷"
-                text={`Pauses taken: ${pauseCount} • View`}
-              />
+              <MetaPill icon="◷" text={`Pauses taken: ${pauseCount} • View`} />
             </Pressable>
+
             <MetaPill
-              icon="◷"
-              text={`Total break taken: ${formatBreakDuration(totalBreakSeconds)}`}
+              icon="⏱"
+              text={`Time Spent: ${
+                task.actualTimeSpentSeconds
+                  ? formatTime(task.actualTimeSpentSeconds)
+                  : '00:00:00'
+              }`}
             />
+
+            {/* <MetaPill
+              icon="◷"
+              text={`Total break taken: ${formatBreakDuration(
+                totalBreakSeconds,
+              )}`}
+            /> */}
 
             {task.extensionHistory?.length
               ? task.extensionHistory.map((entry, index) => (
@@ -500,7 +514,9 @@ export function ManageTaskScreen(props: ManageTaskScreenProps) {
                 style={[
                   styles.badge,
                   styles.manageStatusBadgeCompact,
-                  task.status === 'rejected' ? styles.statusDanger : styles.statusReview,
+                  task.status === 'rejected'
+                    ? styles.statusDanger
+                    : styles.statusReview,
                 ]}
               >
                 {task.status === 'rejected' ? 'REJECTED' : 'IN REVIEW'}

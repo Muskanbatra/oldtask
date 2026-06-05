@@ -152,9 +152,7 @@ export function SectionCard({
   return (
     <View style={styles.sectionCard}>
       <View style={styles.sectionHeaderRow}>
-        {title && (
-          <Text style={styles.sectionTitle}>{title}</Text>
-        ) }
+        {title && <Text style={styles.sectionTitle}>{title}</Text>}
         {actionLabel ? (
           <Pressable onPress={onAction}>
             <Text style={styles.linkText}>{actionLabel}</Text>
@@ -404,7 +402,9 @@ export function TaskCard({
     [],
   );
   const pauseHistory = timer?.pauseHistory ?? task.pauseHistory ?? [];
-  const pauseCount = pauseHistory.filter(entry => entry.startsWith('Paused at')).length;
+  const pauseCount = pauseHistory.filter(entry =>
+    entry.startsWith('Paused at'),
+  ).length;
   const completionSummary = getCompletionSummary(task);
   const timeRemaining = getTaskRemainingSeconds(task, timer);
   const isPaused = timer?.isPaused ?? task.isPaused ?? false;
@@ -419,7 +419,8 @@ export function TaskCard({
     timer?.extensionHistory ?? task.extensionHistory ?? [];
   const isTimeOver =
     task.status === 'in_progress' && !isPaused && timeRemaining === 0;
-
+  console.log('TASK CARD DATA', task);
+  console.log('TIME SPENT', task.actualTimeSpentSeconds);
   return (
     <Pressable
       disabled={disableOpen}
@@ -430,26 +431,26 @@ export function TaskCard({
         <View style={styles.taskTitleRow}>
           <Text style={styles.taskCardTitle}>{task.title}</Text>
 
-       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-  {task.status === 'completed' ? (
-    <Text
-      style={[
-        styles.manageSummaryTitle,
-        completionSummary === 'ON TIME'
-          ? styles.statusOnTimeBorder
-          : styles.statusDelayedBorder,
-      ]}
-    >
-  {completionSummary}
-    </Text>
-  ) : null}
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            {task.status === 'completed' ? (
+              <Text
+                style={[
+                  styles.manageSummaryTitle,
+                  task.completionStatusNote === 'Delay'
+                    ? styles.statusDelayedBorder
+                    : styles.statusOnTimeBorder,
+                ]}
+              >
+                {task.completionStatusNote || 'Done'}
+              </Text>
+            ) : null}
 
-  {task.status !== 'completed' ? (
-    <Text style={[styles.badge, getStatusBadgeStyle(task.status)]}>
-      {task.status.replace('_', ' ').toUpperCase()}
-    </Text>
-  ) : null}
-</View>
+            {task.status !== 'completed' ? (
+              <Text style={[styles.badge, getStatusBadgeStyle(task.status)]}>
+                {task.status.replace('_', ' ').toUpperCase()}
+              </Text>
+            ) : null}
+          </View>
         </View>
         {task.description && (
           <Text numberOfLines={2} style={styles.taskCardDescription}>
@@ -526,10 +527,7 @@ export function TaskCard({
               setShowPauseHistory(true);
             }}
           >
-            <MetaPill
-              icon="◷"
-              text={`Pauses taken: ${pauseCount} • View`}
-            />
+            <MetaPill icon="◷" text={`Pauses taken: ${pauseCount} • View`} />
             <Modal
               animationType="fade"
               transparent
@@ -571,9 +569,28 @@ export function TaskCard({
                 <MetaPill key={`${entry}-${index}`} icon="◴" text={entry} />
               ))
             : null}
-          <MetaPill
+          {/* <MetaPill
             icon="◷"
-            text={`Total break taken: ${formatBreakDuration(totalBreakSeconds)}`}
+            text={`Total break taken: ${formatBreakDuration(
+              totalBreakSeconds,
+            )}`}
+          /> */}
+          <MetaPill
+            icon="⏱"
+            text={`Time Spent: ${
+              task.actualTimeSpentSeconds
+                ? formatTime(task.actualTimeSpentSeconds)
+                : '00:00'
+            }`}
+          />
+
+          <MetaPill
+            icon="📅"
+            text={`Completed At: ${
+              task.completedAt
+                ? new Date(task.completedAt).toLocaleString()
+                : '--'
+            }`}
           />
         </View>
       ) : null}

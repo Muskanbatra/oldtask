@@ -22,7 +22,7 @@ const taskSchema = new mongoose.Schema(
             default: "",
             trim: true,
         },
-    
+
         status: {
             type: String,
             enum: ["pending", "in_progress", "completed", "under_review", "rejected"],
@@ -81,6 +81,10 @@ const taskSchema = new mongoose.Schema(
             type: String,
             default: "",
             trim: true,
+        },
+        actualTimeSpentSeconds: {
+            type: Number,
+            default: 0,
         },
     },
     { timestamps: true }

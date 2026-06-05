@@ -20,6 +20,7 @@ const createTask = {
         pauseStartedAt: Joi.string().allow("").optional(),
         extensionHistory: Joi.array().items(Joi.string()).optional(),
         completionStatusNote: Joi.string().allow("").optional(),
+        actualTimeSpentSeconds: Joi.number().min(0).optional(),
     }),
 };
 
@@ -43,6 +44,7 @@ const updateTask = {
         pauseStartedAt: Joi.string().allow("").optional(),
         extensionHistory: Joi.array().items(Joi.string()).optional(),
         completionStatusNote: Joi.string().allow("").optional(),
+        actualTimeSpentSeconds: Joi.number().min(0).optional(),
     }),
 };
 

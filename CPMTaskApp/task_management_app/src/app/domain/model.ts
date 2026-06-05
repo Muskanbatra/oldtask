@@ -54,6 +54,7 @@ export type Task = {
   pauseStartedAt?: string;
   extensionHistory?: string[];
   completionStatusNote?: string;
+  actualTimeSpentSeconds?: number;
 };
 
 export type AppNotification = {
